@@ -1,0 +1,41 @@
+# Reproduces EXACTLY the old model in the workspace: checkpoints/vit_s_fsra_b2 (opts.yaml)
+#   ViT-S/16 224 + FSRA(block=2) + CE + WeightedSoftTriplet + KL (one-direction, as implemented)
+#   stored result (results.txt):  Recall@1 78.04  Recall@5 92.88  Recall@10 96.91  AP 66.61
+# Every loss weight is 1 and the KL is the legacy one-direction form, i.e. the same value as
+# losses/loss.py (tests/test_loss_registry.py checks the equality numerically).
+model:
+  backbone: ViTS-224
+  head: FSRA
+  head_pool: max            # ignored by FSRA, kept as in opts.yaml
+  embedding_dim: 512        # FSRA always uses 512 (upstream ClassBlock default)
+  block: 2
+  droprate: 0.5
+  h: 224
+  w: 224
+data:
+  data_dir: ''              # <DenseUAV>/train
+  batchsize: 16
+  num_worker: 4
+  pad: 0
+  rr: uav
+  ra: satellite
+  re: satellite
+  cj: 'no'
+  erasing_p: 0.3
+  sample_num: 1
+  sampler: auto             # random (Sampler_University) when continuous is off; geo when enabled
+  geo_batch_ratio: 1.0
+  geo_radius: 60.0
+train:
+  name: denseuav_legacy
+  lr: 0.003
+  num_epochs: 120
+  lr_milestones: orig       # [70, 110]
+  warm_epoch: 0
+  autocast: true
+  seed: 666
+loss:
+  cross_entropy:         {enabled: true,  weight: 1.0, type: CELoss}
+  weighted_triplet:      {enabled: true,  weight: 1.0, alpha: 3.0}
+  mutual_kl:             {enabled: true,  weight: 1.0, mode: legacy_implementation, temperature: 1.0}
+  continuous:            {enabled: false, weight: 0.1,  variant: main, alpha: 0.01, radius: 60.0}

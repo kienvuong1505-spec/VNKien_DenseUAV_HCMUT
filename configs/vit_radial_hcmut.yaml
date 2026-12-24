@@ -1,0 +1,20 @@
+# Preset for DenseUAV HCMUT (ViT-B/16 + RadialDecayRingHead(block=2) + ContinuousLoss + GeoNeighborBatchSampler)
+_base_: vit_radial.yaml
+model:
+  backbone: ViTB-224
+  head: RadialDecayRingHead
+  embedding_dim: 512
+  block: 2
+data:
+  batchsize: 16
+  sampler: geo
+  geo_batch_ratio: 1.0
+  geo_radius: 60.0
+train:
+  name: vit_radial_hcmut
+  lr: 0.003
+  num_epochs: 120
+  lr_milestones: orig
+  seed: 666
+loss:
+  continuous: {enabled: true, weight: 0.1, variant: main, alpha: 0.01, radius: 60.0}

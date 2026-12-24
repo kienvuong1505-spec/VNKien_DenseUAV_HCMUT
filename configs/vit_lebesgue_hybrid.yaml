@@ -1,0 +1,75 @@
+# ViT (any head / any checkpoint) + Lebesgue Building Descriptor, late fusion / re-ranking.
+# Training is NOT changed by this file: the ViT is frozen, the geometry branch has no parameter.
+_base_: denseuav_legacy.yaml
+model:
+  head: hybrid_lebesgue
+  hybrid_base_head: FSRA             # the ViT head of the checkpoint you evaluate
+train:
+  name: vit_lebesgue_hybrid
+
+segmentation:
+  backend: hf_segformer              # hf_segformer | custom | heuristic
+  model_id: wu-pr-gw/segformer-b2-finetuned-with-LoveDA
+  revision: null
+  building_index: null               # auto-resolved from model.config.id2label ('Building')
+  building_label: building
+  input_size: 512
+  threshold: 0.5
+  soft_size: 128                     # resolution of the cached soft probability
+  validated: true                    # LoveDA urban/rural building segmentation checkpoint
+
+geometry:
+  mask_size: 256
+  input_view: center_square
+  use_soft_mask: false
+  min_area_frac: 0.002
+  epsilon_frac: 0.01
+  orthogonalize: true                # snap beveled contours back to crisp 90-degree roof corners
+  chamfer_frac: 0.025
+  ortho_snap_deg: 18.0
+  anchor_mode: consistent_multi      # image_center | nearest_vertex | multi_anchor | consistent_multi
+  min_corner_deg: 35.0
+  max_corner_deg: 155.0
+  right_angle_sigma: 45.0
+  num_anchors: 5
+  multi_agg: conf_mean
+  min_confidence: 0.2
+  num_rings: 3
+  num_sectors: 8
+  fine_rings: 12                     # cache grid; must be a multiple of every num_rings you ablate
+  fine_sectors: 16
+  radius: 0.6                        # fraction of half the image side (radius_mode: normalized)
+  radius_mode: normalized            # normalized | pixel | metric (metric needs gsd, m/pixel)
+  radius_scales: [0.8, 1.0, 1.2]     # multi-scale gallery radii matching UAV altitudes (80m, 90m, 100m)
+  weight_function: linear            # uniform | linear | exponential
+  beta: 1.0
+  normalization: raw                 # raw | cell_average | l2
+  supersample: 1
+  scale_normalization: true
+  rotation_mode: circular_shift      # none | circular_shift | interpolated
+  rotation_search: true
+  position_sigma: 0.35
+  scale_search: true
+
+quality:
+  blur_lo: 20.0
+  blur_hi: 80.0
+  conf_lo: 0.55
+  conf_hi: 0.80
+  building_lo: 0.01
+  building_hi: 0.05
+  fallback_reliability: 0.5
+
+hybrid:
+  enabled: true
+  mode: rerank                       # rerank | full
+  alpha: 0.85
+  top_k: 20
+  adaptive_alpha: true
+  margin_gate: true                  # tie-breaker: only rerank queries with small ViT margin across locations
+  margin_tau: 0.08
+  margin_rank_gap: 6                 # DenseUAV has 6 satellite zoom crops per location
+  margin_soft_width: 0.0
+  calibration: zscore_topk           # none | zscore_topk | minmax_topk | global
+  combine: product
+  hard_gate: 0.0

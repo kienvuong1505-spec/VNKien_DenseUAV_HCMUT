@@ -1,0 +1,11 @@
+# ViT-B + RadialDecayRingHead (Dense_UAV_HCMUT-main variant)
+_base_: denseuav_legacy.yaml
+model:
+  backbone: vit_base_patch16_224
+  head: radial
+  embedding_dim: 512
+  block: 2                           # number of rings
+train:
+  name: vit_radial
+loss:
+  continuous:            {enabled: false, weight: 0.1, variant: main, alpha: 0.01, radius: 60.0}

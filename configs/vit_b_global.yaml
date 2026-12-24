@@ -1,0 +1,10 @@
+# ViT-B/16 224 + CLS (Global) head -- baseline configuration written as a unified config.
+# NOTE: the ViT-B checkpoint behind the reported Recall@1 = 89.6 % is NOT in the workspace; its head /
+# loss / epochs are unknown here.  Edit this file to match that run's opts.yaml before comparing.
+_base_: denseuav_legacy.yaml
+model:
+  backbone: vit_base_patch16_224     # alias of ViTB-224
+  head: cls                          # SingleBranch + head_pool=global
+  embedding_dim: 512
+train:
+  name: vit_b_global

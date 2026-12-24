@@ -1,0 +1,24 @@
+# ViT + Lebesgue Building Descriptor using SegFormer-B2 fine-tuned on LoveDA (building class only).
+# LoveDA is an urban/rural Chinese aerial/satellite dataset with explicit separation of
+# building vs road/barren classes, reducing false positives on bright roads and plazas.
+_base_: vit_lebesgue_hybrid.yaml
+train:
+  name: vit_lebesgue_segformer
+segmentation:
+  backend: hf_segformer
+  model_id: wu-pr-gw/segformer-b2-finetuned-with-LoveDA
+  revision: null
+  building_index: null               # auto-resolved from model.config.id2label ('Building')
+  building_label: building
+  input_size: 512
+  threshold: 0.5
+  soft_size: 128
+  validated: true
+
+geometry:
+  anchor_mode: consistent_multi      # 5 corners voting together at the same (rotation t, scale s)
+  num_anchors: 5
+  multi_agg: conf_mean
+  rotation_mode: circular_shift
+  scale_search: true
+

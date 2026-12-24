@@ -1,0 +1,7 @@
+# Lebesgue-only retrieval (alpha = 0): how much the geometry descriptor can do alone.
+_base_: vit_lebesgue_hybrid.yaml
+train:
+  name: vit_lebesgue
+hybrid:
+  mode: full
+  alpha: 0.0
